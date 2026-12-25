@@ -29,15 +29,15 @@ namespace TN.HealthPortal.Data.EF
             return services;
         }
 
-        // Makes the database when there is none, and fills an empty one with SampleData.sql.
+        // Makes or updates the database, and fills it with SampleData.sql when it has no vet.
         public static void PrepareDemoDatabase(this IServiceProvider services)
         {
             using var scope = services.CreateScope();
-            var database = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            database.Database.Migrate();
-            if (!database.Set<Veterinarian>().Any())
+            var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            context.Database.Migrate();
+            if (!context.Set<Veterinarian>().Any())
             {
-                database.Database.ExecuteSqlRaw(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "SampleData.sql")));
+                context.Database.ExecuteSqlRaw(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "SampleData.sql")));
             }
         }
     }
