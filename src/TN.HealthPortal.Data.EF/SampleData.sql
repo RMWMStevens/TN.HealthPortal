@@ -17,7 +17,7 @@ INSERT INTO Countries (Name, RegionName) VALUES
     ('Netherlands', 'Europe');
 
 INSERT INTO Veterinarians (EmployeeCode, Name, IsAdmin, CreatedAt, CreatedByEmployeeCode, UpdatedAt, UpdatedByEmployeeCode)
-VALUES (@vet, 'Alex Jansen', 0, @now, @vet, @now, @vet);
+VALUES (@vet, 'Jane Example', 0, @now, @vet, @now, @vet);
 
 INSERT INTO RegionVeterinarians (RegionsName, VeterinariansEmployeeCode) VALUES ('Europe', @vet);
 
