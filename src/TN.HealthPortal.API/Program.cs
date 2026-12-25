@@ -93,6 +93,7 @@ if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
+    app.Services.PrepareDemoDatabase();
 }
 
 app.UseMiddleware<ExceptionMiddleware>();

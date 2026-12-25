@@ -1,6 +1,5 @@
 ﻿@page "/"
 @attribute [Authorize]
-@inject ILocalStorageService localStorageService
 
 <PageTitle>Home</PageTitle>
 
@@ -14,26 +13,4 @@
             </div>
         </div>
     </div>
-    @if (isAdmin)
-    {
-        <div class="col">
-            <div class="card">
-                <div class="card-body">
-                    <h2>Veterinarians</h2>
-                    <p>View veterinarians</p>
-                    <NavLink href="/veterinarians" class="stretched-link"></NavLink>
-                </div>
-            </div>
-        </div>
-    }
 </div>
-
-@code {
-    private bool isAdmin = false;
-
-    protected override async Task OnParametersSetAsync()
-    {
-        isAdmin = await localStorageService.GetItemAsync<bool>("isAdmin");
-        await base.OnParametersSetAsync();
-    }
-}

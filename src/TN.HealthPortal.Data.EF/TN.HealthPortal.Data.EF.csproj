@@ -20,4 +20,8 @@
     <ProjectReference Include="..\TN.HealthPortal.Logic\TN.HealthPortal.Logic.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Update="SampleData.sql" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

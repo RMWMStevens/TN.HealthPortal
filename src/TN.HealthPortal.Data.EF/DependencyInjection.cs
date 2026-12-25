@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using TN.HealthPortal.Data.EF.Repositories;
+using TN.HealthPortal.Logic.Entities;
 using TN.HealthPortal.Logic.Repositories;
 
 namespace TN.HealthPortal.Data.EF
@@ -26,6 +27,18 @@ namespace TN.HealthPortal.Data.EF
             services.AddScoped<IManufacturerRepository, ManufacturerRepository>();
 
             return services;
+        }
+
+        // Makes the database when there is none, and fills an empty one with SampleData.sql.
+        public static void PrepareDemoDatabase(this IServiceProvider services)
+        {
+            using var scope = services.CreateScope();
+            var database = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+            database.Database.Migrate();
+            if (!database.Set<Veterinarian>().Any())
+            {
+                database.Database.ExecuteSqlRaw(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "SampleData.sql")));
+            }
         }
     }
 }

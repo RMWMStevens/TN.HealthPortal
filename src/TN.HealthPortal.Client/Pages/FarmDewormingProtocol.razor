@@ -194,7 +194,7 @@
         schemeDropdownOptions = await httpClient.GetFromJsonAsync<DewormingSchemeDropdownOptionsDto>(
             $"{configuration["Api:BaseUrl"]}/DewormingSchemes/GetDropdownOptions");
         scheme.FarmBlnNumber = BlnNumber;
-        pigCategories = schemes.Select(_ => _.PigCategory).Distinct();
+        pigCategories = PigCategories.ForFarm(schemes.Select(_ => _.PigCategory));
         await base.OnInitializedAsync();
     }
 

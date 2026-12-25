@@ -43,7 +43,6 @@
             var result = JsonExtensions.FromJson<VeterinarianDto>(await response.Content.ReadAsStringAsync());
 
             await localStorageService.SetItemAsStringAsync("name", result.Name);
-            await localStorageService.SetItemAsync<bool>("isAdmin", result.IsAdmin);
             await authenticationStateProvider.GetAuthenticationStateAsync();
 
             navigationManager.NavigateTo("/");
