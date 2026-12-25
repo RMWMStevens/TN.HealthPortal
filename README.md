@@ -11,7 +11,7 @@ Two of us built it as a school project at HAN University of Applied Sciences, in
 
 ## What it does
 
-- **Farms:** each vet sees their own farms, countries and regions. One button shows the farms whose protocols are more than a year old.
+- **Farms:** each vet sees their own farms, countries and regions. One button shows the farms that were last updated more than a year ago.
 - **One page per farm:** address, production types, disease status and history are in the same place for every farm, with a health report as PDF.
 - **Protocols:** vaccination and deworming plans have the same columns everywhere. A vet adds a line with a known or a new product.
 
@@ -23,7 +23,7 @@ Two of us built it as a school project at HAN University of Applied Sciences, in
 
 You need Windows and:
 
-- the .NET 6 SDK, or a newer SDK together with the ASP.NET Core 6 runtime;
+- the .NET 6 SDK, or a newer SDK together with the .NET 6 runtime and the ASP.NET Core 6 runtime;
 - SQL Server Express LocalDB, a small SQL Server for developers. It comes with the "ASP.NET and web development" workload of Visual Studio.
 
 1. Clone this repo and open a terminal in its folder.
