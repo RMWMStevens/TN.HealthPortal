@@ -23,11 +23,11 @@ Source: the cleanup and the modernization of this demo project. Only the owner's
 **Decision:** a local database, and its own login key at each start (Roel, 2026-12-25; also the advice).
 
 **Alternatives**
-- **Local database, own key at each start (chosen):** nothing to set up; a restart ends every login, and a login lasts 10 minutes anyway.
+- **Local database, own key at each start (chosen):** no settings to fill in; a restart ends every login, and a login lasts 10 minutes anyway.
 - Local database, key in user secrets (a .NET settings file outside the project): logins survive a restart, but everyone first runs a command.
 - Both in user secrets: the least in the project, but two commands before the app does anything.
 
-**Why:** Roel gave no reason; the advice was that someone who tries it needs no setup. **Undo:** easy, a key that is set is used.
+**Why:** Roel gave no reason; the advice was that someone who tries it has no settings to fill in. **Undo:** easy, a key that is set is used.
 
 ## 4. What does the header show?
 
