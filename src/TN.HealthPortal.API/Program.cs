@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
+using System.Security.Cryptography;
 using System.Text;
 using TN.HealthPortal.API.Helpers;
 using TN.HealthPortal.API.Middleware;
@@ -8,6 +9,9 @@ using TN.HealthPortal.Data.EF;
 using TN.HealthPortal.Logic;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Without a JWT:Secret setting, each start makes its own key, so a restart ends every login.
+builder.Configuration["JWT:Secret"] ??= Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
 
 builder.Services.AddCors(options // TODO: This is not production ready
     => options.AddPolicy("CorsPolicy", builder => builder
