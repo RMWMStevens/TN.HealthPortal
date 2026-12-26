@@ -9,17 +9,20 @@ namespace TN.HealthPortal.Logic.Services
         private readonly IPathogenRepository pathogenRepository;
         private readonly IProductRepository productRepository;
         private readonly IManufacturerRepository manufacturerRepository;
+        private readonly IFarmRepository farmRepository;
 
         public VaccinationSchemeService(
             IVaccinationSchemeRepository vaccinationSchemeRepository,
             IPathogenRepository pathogenRepository,
             IProductRepository productRepository,
-            IManufacturerRepository manufacturerRepository)
+            IManufacturerRepository manufacturerRepository,
+            IFarmRepository farmRepository)
         {
             this.vaccinationSchemeRepository = vaccinationSchemeRepository;
             this.pathogenRepository = pathogenRepository;
             this.productRepository = productRepository;
             this.manufacturerRepository = manufacturerRepository;
+            this.farmRepository = farmRepository;
         }
 
         public async Task AddAsync(VaccinationScheme vaccinationScheme)
@@ -48,6 +51,14 @@ namespace TN.HealthPortal.Logic.Services
             }
 
             await vaccinationSchemeRepository.AddAsync(vaccinationScheme);
+
+            var dbFarm = await farmRepository.GetSingleAsync(farm
+                => farm.BlnNumber == vaccinationScheme.FarmBlnNumber);
+            if (dbFarm != null)
+            {
+                dbFarm.ManuallyUpdatedAt = DateTime.UtcNow;
+                await farmRepository.UpdateAsync(dbFarm);
+            }
         }
 
         public async Task<IEnumerable<VaccinationScheme>> GetByBlnNumberAsync(string blnNumber)

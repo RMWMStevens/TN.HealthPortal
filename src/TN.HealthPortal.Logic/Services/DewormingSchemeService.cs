@@ -8,15 +8,18 @@ namespace TN.HealthPortal.Logic.Services
         private readonly IDewormingSchemeRepository dewormingSchemeRepository;
         private readonly IProductRepository productRepository;
         private readonly IManufacturerRepository manufacturerRepository;
+        private readonly IFarmRepository farmRepository;
 
         public DewormingSchemeService(
             IDewormingSchemeRepository dewormingSchemeRepository,
             IProductRepository productRepository,
-            IManufacturerRepository manufacturerRepository)
+            IManufacturerRepository manufacturerRepository,
+            IFarmRepository farmRepository)
         {
             this.dewormingSchemeRepository = dewormingSchemeRepository;
             this.productRepository = productRepository;
             this.manufacturerRepository = manufacturerRepository;
+            this.farmRepository = farmRepository;
         }
 
         public async Task AddAsync(DewormingScheme dewormingScheme)
@@ -38,6 +41,14 @@ namespace TN.HealthPortal.Logic.Services
             }
 
             await dewormingSchemeRepository.AddAsync(dewormingScheme);
+
+            var dbFarm = await farmRepository.GetSingleAsync(farm
+                => farm.BlnNumber == dewormingScheme.FarmBlnNumber);
+            if (dbFarm != null)
+            {
+                dbFarm.ManuallyUpdatedAt = DateTime.UtcNow;
+                await farmRepository.UpdateAsync(dbFarm);
+            }
         }
 
         public async Task<IEnumerable<DewormingScheme>> GetByBlnNumberAsync(string blnNumber)

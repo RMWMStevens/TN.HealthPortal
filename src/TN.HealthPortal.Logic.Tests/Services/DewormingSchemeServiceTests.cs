@@ -13,17 +13,20 @@ namespace TN.HealthPortal.Logic.Tests.Services
         private readonly Mock<IDewormingSchemeRepository> dewormingSchemeRepositoryMock;
         private readonly Mock<IProductRepository> productRepositoryMock;
         private readonly Mock<IManufacturerRepository> manufacturerRepositoryMock;
+        private readonly Mock<IFarmRepository> farmRepositoryMock;
 
         public DewormingSchemeServiceTests()
         {
             dewormingSchemeRepositoryMock = new Mock<IDewormingSchemeRepository>();
             productRepositoryMock = new Mock<IProductRepository>();
             manufacturerRepositoryMock = new Mock<IManufacturerRepository>();
+            farmRepositoryMock = new Mock<IFarmRepository>();
 
             sut = new DewormingSchemeService(
                 dewormingSchemeRepositoryMock.Object,
                 productRepositoryMock.Object,
-                manufacturerRepositoryMock.Object);
+                manufacturerRepositoryMock.Object,
+                farmRepositoryMock.Object);
         }
 
         [Fact]
@@ -67,6 +70,30 @@ namespace TN.HealthPortal.Logic.Tests.Services
 
             // Assert
             dewormingSchemeRepositoryMock.Verify(_ => _.AddAsync(It.IsAny<DewormingScheme>()), Times.Once);
+        }
+
+        [Fact]
+        public async Task AddAsync_ShouldUpdateFarmManuallyUpdatedAt_WhenFarmExists()
+        {
+            // Arrange
+            var dewormingScheme = new DewormingScheme
+            {
+                FarmBlnNumber = "005630",
+                Product = new Product { Name = "Valid Product" },
+            };
+            var dbFarm = new Farm { BlnNumber = "005630" };
+
+            productRepositoryMock.Setup(_ => _.GetSingleAsync(It.IsAny<Expression<Func<Product, bool>>>()))
+                .ReturnsAsync(new Product { Name = "Valid Product" });
+            farmRepositoryMock.Setup(_ => _.GetSingleAsync(It.IsAny<Expression<Func<Farm, bool>>>()))
+                .ReturnsAsync(dbFarm);
+
+            // Act
+            await sut.AddAsync(dewormingScheme);
+
+            // Assert
+            farmRepositoryMock.Verify(_ => _.UpdateAsync(dbFarm), Times.Once);
+            Assert.True(dbFarm.ManuallyUpdatedAt > DateTime.UtcNow.AddMinutes(-5));
         }
 
         [Fact]

@@ -35,6 +35,12 @@ namespace TN.HealthPortal.Data.EF.Repositories.Generic
         public async Task<TEntity?> GetSingleAsync(Expression<Func<TEntity, bool>> predicate)
             => await entities.Where(predicate).SingleOrDefaultAsync();
 
+        public async Task UpdateAsync(TEntity entity)
+        {
+            context.Entry(entity).State = EntityState.Modified;
+            await context.SaveChangesAsync();
+        }
+
         public async Task RemoveAsync(TEntity entity)
         {
             context.Remove(entity);

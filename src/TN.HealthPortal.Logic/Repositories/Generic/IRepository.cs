@@ -12,6 +12,8 @@ namespace TN.HealthPortal.Logic.Repositories.Generic
 
         Task<TEntity?> GetSingleAsync(Expression<Func<TEntity, bool>> predicate);
 
+        Task UpdateAsync(TEntity entity);
+
         Task RemoveAsync(TEntity entity);
 
         Task RemoveRangeAsync(IEnumerable<TEntity> entities);

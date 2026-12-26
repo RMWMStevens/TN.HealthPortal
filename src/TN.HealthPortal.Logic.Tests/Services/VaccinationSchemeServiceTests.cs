@@ -14,6 +14,7 @@ namespace TN.HealthPortal.Logic.Tests.Services
         private readonly Mock<IPathogenRepository> pathogenRepositoryMock;
         private readonly Mock<IProductRepository> productRepositoryMock;
         private readonly Mock<IManufacturerRepository> manufacturerRepositoryMock;
+        private readonly Mock<IFarmRepository> farmRepositoryMock;
 
         public VaccinationSchemeServiceTests()
         {
@@ -21,12 +22,14 @@ namespace TN.HealthPortal.Logic.Tests.Services
             pathogenRepositoryMock = new Mock<IPathogenRepository>();
             productRepositoryMock = new Mock<IProductRepository>();
             manufacturerRepositoryMock = new Mock<IManufacturerRepository>();
+            farmRepositoryMock = new Mock<IFarmRepository>();
 
             sut = new VaccinationSchemeService(
                 vaccinationSchemeRepositoryMock.Object,
                 pathogenRepositoryMock.Object,
                 productRepositoryMock.Object,
-                manufacturerRepositoryMock.Object);
+                manufacturerRepositoryMock.Object,
+                farmRepositoryMock.Object);
         }
 
         [Fact]
@@ -93,6 +96,33 @@ namespace TN.HealthPortal.Logic.Tests.Services
 
             // Assert
             vaccinationSchemeRepositoryMock.Verify(_ => _.AddAsync(It.IsAny<VaccinationScheme>()), Times.Once);
+        }
+
+        [Fact]
+        public async Task AddAsync_ShouldUpdateFarmManuallyUpdatedAt_WhenFarmExists()
+        {
+            // Arrange
+            var vaccinationScheme = new VaccinationScheme
+            {
+                FarmBlnNumber = "005630",
+                Pathogen = new Pathogen { Name = "Valid Pathogen" },
+                Product = new Product { Name = "Valid Product" },
+            };
+            var dbFarm = new Farm { BlnNumber = "005630" };
+
+            pathogenRepositoryMock.Setup(_ => _.GetSingleAsync(It.IsAny<Expression<Func<Pathogen, bool>>>()))
+                .ReturnsAsync(new Pathogen { Name = "Valid Pathogen" });
+            productRepositoryMock.Setup(_ => _.GetSingleAsync(It.IsAny<Expression<Func<Product, bool>>>()))
+                .ReturnsAsync(new Product { Name = "Valid Product" });
+            farmRepositoryMock.Setup(_ => _.GetSingleAsync(It.IsAny<Expression<Func<Farm, bool>>>()))
+                .ReturnsAsync(dbFarm);
+
+            // Act
+            await sut.AddAsync(vaccinationScheme);
+
+            // Assert
+            farmRepositoryMock.Verify(_ => _.UpdateAsync(dbFarm), Times.Once);
+            Assert.True(dbFarm.ManuallyUpdatedAt > DateTime.UtcNow.AddMinutes(-5));
         }
 
         [Fact]
