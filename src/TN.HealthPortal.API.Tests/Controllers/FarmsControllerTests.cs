@@ -110,31 +110,12 @@ namespace TN.HealthPortal.API.Tests.Controllers
         }
 
         [Fact]
-        public async Task GetByBlnNumberAsync_ShouldReturnNotFound_WhenFarmNotExists()
-        {
-            // Arrange
-            var veterinarian = new Veterinarian();
-
-            SetLoggedInVeterinarian(veterinarian);
-            farmServiceMock.Setup(_ => _.GetByBlnNumberAsync(blnNumber, veterinarian))
-                .ReturnsAsync((Farm?)null);
-
-            // Act
-            var result = await sut.GetByBlnNumberAsync(blnNumber);
-
-            // Assert
-            Assert.IsType<NotFoundResult>(result);
-        }
-
-        [Fact]
         public async Task GetByBlnNumberAsync_ShouldReturnNotFound_WhenVeterinarianHasNoAccess()
         {
             // Arrange
             var veterinarian = new Veterinarian();
 
             SetLoggedInVeterinarian(veterinarian);
-            farmServiceMock.Setup(_ => _.GetByBlnNumberAsync(blnNumber))
-                .ReturnsAsync(new Farm());
             farmServiceMock.Setup(_ => _.GetByBlnNumberAsync(blnNumber, veterinarian))
                 .ReturnsAsync((Farm?)null);
 
