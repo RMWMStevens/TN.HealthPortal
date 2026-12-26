@@ -109,6 +109,7 @@ namespace TN.HealthPortal.Logic.Tests.Services
                 Product = new Product { Name = "Valid Product" },
             };
             var dbFarm = new Farm { BlnNumber = "005630" };
+            DateTime? manuallyUpdatedAtWhenAdded = null;
 
             pathogenRepositoryMock.Setup(_ => _.GetSingleAsync(It.IsAny<Expression<Func<Pathogen, bool>>>()))
                 .ReturnsAsync(new Pathogen { Name = "Valid Pathogen" });
@@ -116,13 +117,16 @@ namespace TN.HealthPortal.Logic.Tests.Services
                 .ReturnsAsync(new Product { Name = "Valid Product" });
             farmRepositoryMock.Setup(_ => _.GetSingleAsync(It.IsAny<Expression<Func<Farm, bool>>>()))
                 .ReturnsAsync(dbFarm);
+            vaccinationSchemeRepositoryMock.Setup(_ => _.AddAsync(It.IsAny<VaccinationScheme>()))
+                .Callback(() => manuallyUpdatedAtWhenAdded = dbFarm.ManuallyUpdatedAt);
 
             // Act
             await sut.AddAsync(vaccinationScheme);
 
             // Assert
-            farmRepositoryMock.Verify(_ => _.UpdateAsync(dbFarm), Times.Once);
             Assert.True(dbFarm.ManuallyUpdatedAt > DateTime.UtcNow.AddMinutes(-5));
+            // Already set when the scheme repository saved, so one SaveChanges commits both.
+            Assert.Equal(dbFarm.ManuallyUpdatedAt, manuallyUpdatedAtWhenAdded);
         }
 
         [Fact]

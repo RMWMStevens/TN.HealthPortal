@@ -50,15 +50,16 @@ namespace TN.HealthPortal.Logic.Services
                 vaccinationScheme.Product = dbProduct;
             }
 
-            await vaccinationSchemeRepository.AddAsync(vaccinationScheme);
-
             var dbFarm = await farmRepository.GetSingleAsync(farm
                 => farm.BlnNumber == vaccinationScheme.FarmBlnNumber);
             if (dbFarm != null)
             {
                 dbFarm.ManuallyUpdatedAt = DateTime.UtcNow;
-                await farmRepository.UpdateAsync(dbFarm);
             }
+
+            // The timestamp is set before AddAsync so that its SaveChanges commits
+            // the scheme and the farm update in one transaction.
+            await vaccinationSchemeRepository.AddAsync(vaccinationScheme);
         }
 
         public async Task<IEnumerable<VaccinationScheme>> GetByBlnNumberAsync(string blnNumber)

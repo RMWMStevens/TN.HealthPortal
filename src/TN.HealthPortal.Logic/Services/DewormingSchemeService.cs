@@ -40,15 +40,16 @@ namespace TN.HealthPortal.Logic.Services
                 dewormingScheme.Product = dbProduct;
             }
 
-            await dewormingSchemeRepository.AddAsync(dewormingScheme);
-
             var dbFarm = await farmRepository.GetSingleAsync(farm
                 => farm.BlnNumber == dewormingScheme.FarmBlnNumber);
             if (dbFarm != null)
             {
                 dbFarm.ManuallyUpdatedAt = DateTime.UtcNow;
-                await farmRepository.UpdateAsync(dbFarm);
             }
+
+            // The timestamp is set before AddAsync so that its SaveChanges commits
+            // the scheme and the farm update in one transaction.
+            await dewormingSchemeRepository.AddAsync(dewormingScheme);
         }
 
         public async Task<IEnumerable<DewormingScheme>> GetByBlnNumberAsync(string blnNumber)
