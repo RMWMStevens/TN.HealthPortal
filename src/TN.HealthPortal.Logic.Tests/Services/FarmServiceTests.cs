@@ -206,6 +206,12 @@ namespace TN.HealthPortal.Logic.Tests.Services
                 Veterinarians = new List<Veterinarian>(),
                 Country = new Country { Name = "Other Country" }
             };
+            var otherBlnFarm = new Farm
+            {
+                BlnNumber = blnNumber2,
+                Veterinarians = new List<Veterinarian>(),
+                Country = country
+            };
 
             var predicates = new List<Expression<Func<Farm, bool>>>();
             farmRepositoryMock.Setup(_ => _.GetSingleAsync(It.IsAny<Expression<Func<Farm, bool>>>()))
@@ -220,6 +226,7 @@ namespace TN.HealthPortal.Logic.Tests.Services
             Assert.True(compiled(assignedFarm));
             Assert.True(compiled(countryFarm));
             Assert.False(compiled(strangerFarm));
+            Assert.False(compiled(otherBlnFarm));
         }
 
         [Fact]
