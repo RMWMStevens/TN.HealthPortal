@@ -1,4 +1,5 @@
-﻿using TN.HealthPortal.Logic.Entities;
+﻿using System.Linq.Expressions;
+using TN.HealthPortal.Logic.Entities;
 using TN.HealthPortal.Logic.Extensions;
 using TN.HealthPortal.Logic.Generators;
 using TN.HealthPortal.Logic.Repositories;
@@ -49,10 +50,7 @@ namespace TN.HealthPortal.Logic.Services
             if (veterinarian == null)
                 throw new ArgumentException("Veterinarian is not valid");
 
-            var farms = await farmRepository.GetAsync(farm
-                => farm.Veterinarians.Contains(veterinarian)
-                || veterinarian.Countries.Contains(farm.Country)
-                || veterinarian.Regions.Contains(farm.Country.Region));
+            var farms = await farmRepository.GetAsync(AccessibleTo(veterinarian));
 
             return farms;
         }
@@ -69,6 +67,14 @@ namespace TN.HealthPortal.Logic.Services
         public async Task<Farm?> GetByBlnNumberAsync(string blnNumber)
             => await farmRepository.GetSingleAsync(farm
                 => farm.BlnNumber == blnNumber);
+
+        public async Task<Farm?> GetByBlnNumberAsync(string blnNumber, Veterinarian? veterinarian)
+        {
+            if (veterinarian == null)
+                return null;
+
+            return await farmRepository.GetSingleAsync(WithBlnNumber(AccessibleTo(veterinarian), blnNumber));
+        }
 
         public async Task DeleteByBlnNumberAsync(string blnNumber)
         {
@@ -93,6 +99,23 @@ namespace TN.HealthPortal.Logic.Services
             farm.VaccinationSchemes = vaccinationSchemes.Order().ToList();
 
             return farmExportGenerator.Generate(farm);
+        }
+
+        private static Expression<Func<Farm, bool>> AccessibleTo(Veterinarian veterinarian)
+            => farm => farm.Veterinarians.Contains(veterinarian)
+                || veterinarian.Countries.Contains(farm.Country)
+                || veterinarian.Regions.Contains(farm.Country.Region);
+
+        // Adds the BLN clause to the access predicate on the same parameter,
+        // so the access rule stays defined in one place.
+        private static Expression<Func<Farm, bool>> WithBlnNumber(Expression<Func<Farm, bool>> predicate, string blnNumber)
+        {
+            var farm = predicate.Parameters[0];
+            var blnClause = Expression.Equal(
+                Expression.Property(farm, nameof(Farm.BlnNumber)),
+                Expression.Constant(blnNumber));
+
+            return Expression.Lambda<Func<Farm, bool>>(Expression.AndAlso(blnClause, predicate.Body), farm);
         }
     }
 }

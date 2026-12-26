@@ -55,7 +55,8 @@ namespace TN.HealthPortal.API.Controllers
         [Route("{blnNumber}")]
         public async Task<IActionResult> GetByBlnNumberAsync(string blnNumber)
         {
-            var farm = await farmService.GetByBlnNumberAsync(blnNumber);
+            var veterinarian = await identityHelper.GetLoggedInVeterinarianAsync(HttpContext.User.Identity);
+            var farm = await farmService.GetByBlnNumberAsync(blnNumber, veterinarian);
 
             return farm != null
                 ? Ok(mapper.Map<FarmDto>(farm))
@@ -85,6 +86,11 @@ namespace TN.HealthPortal.API.Controllers
         [Route("{blnNumber}/DownloadPdfHealthReport")]
         public async Task<IActionResult> DownloadPdfHealthReportAsync(string blnNumber)
         {
+            var veterinarian = await identityHelper.GetLoggedInVeterinarianAsync(HttpContext.User.Identity);
+            var farm = await farmService.GetByBlnNumberAsync(blnNumber, veterinarian);
+            if (farm == null)
+                return NotFound();
+
             var fileBytes = await farmService.GeneratePdfHealthReportAsync(blnNumber);
             var fileName = $"{DateTime.UtcNow:yyyy-MM-dd}_HealthReport_{blnNumber}.pdf";
 

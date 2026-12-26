@@ -12,6 +12,8 @@ namespace TN.HealthPortal.Logic.Services
 
         Task<Farm?> GetByBlnNumberAsync(string blnNumber);
 
+        Task<Farm?> GetByBlnNumberAsync(string blnNumber, Veterinarian? veterinarian);
+
         Task DeleteByBlnNumberAsync(string blnNumber);
 
         Task<byte[]> GeneratePdfHealthReportAsync(string blnNumber);

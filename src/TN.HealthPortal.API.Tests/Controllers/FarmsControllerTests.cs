@@ -90,10 +90,12 @@ namespace TN.HealthPortal.API.Tests.Controllers
         public async Task GetByBlnNumberAsync_ShouldReturnOk_WhenFarmExists()
         {
             // Arrange
+            var veterinarian = new Veterinarian();
             var farm = new Farm();
             var farmDto = new FarmDto();
 
-            farmServiceMock.Setup(_ => _.GetByBlnNumberAsync(blnNumber))
+            SetLoggedInVeterinarian(veterinarian);
+            farmServiceMock.Setup(_ => _.GetByBlnNumberAsync(blnNumber, veterinarian))
                 .ReturnsAsync(farm);
             mapperMock.Setup(_ => _.Map<FarmDto>(farm))
                 .Returns(farmDto);
@@ -108,11 +110,14 @@ namespace TN.HealthPortal.API.Tests.Controllers
         }
 
         [Fact]
-        public async Task GetByBlnNumberAsync_ShouldReturnNotFound_WhenFarmNotExists()
+        public async Task GetByBlnNumberAsync_ShouldReturnNotFound_WhenVeterinarianHasNoAccess()
         {
             // Arrange
-            farmServiceMock.Setup(_ => _.GetByBlnNumberAsync(blnNumber))
-                .ReturnsAsync((Farm)null);
+            var veterinarian = new Veterinarian();
+
+            SetLoggedInVeterinarian(veterinarian);
+            farmServiceMock.Setup(_ => _.GetByBlnNumberAsync(blnNumber, veterinarian))
+                .ReturnsAsync((Farm?)null);
 
             // Act
             var result = await sut.GetByBlnNumberAsync(blnNumber);
@@ -156,6 +161,7 @@ namespace TN.HealthPortal.API.Tests.Controllers
         public async Task DownloadPdfHealthReportAsync_ShouldReturnOk()
         {
             // Arrange
+            var veterinarian = new Veterinarian();
             var fileBytes = new byte[] { 1, 2, 3 };
             var fileName = "test.pdf";
             var expectedFileDownloadDto = new FileDownloadDto
@@ -165,6 +171,9 @@ namespace TN.HealthPortal.API.Tests.Controllers
                 Content = fileBytes
             };
 
+            SetLoggedInVeterinarian(veterinarian);
+            farmServiceMock.Setup(_ => _.GetByBlnNumberAsync(blnNumber, veterinarian))
+                .ReturnsAsync(new Farm());
             farmServiceMock.Setup(_ => _.GeneratePdfHealthReportAsync(blnNumber))
                 .ReturnsAsync(fileBytes);
 
@@ -176,6 +185,33 @@ namespace TN.HealthPortal.API.Tests.Controllers
             var returnValue = Assert.IsType<FileDownloadDto>(okResult.Value);
             Assert.Equal(expectedFileDownloadDto.ContentType, returnValue.ContentType);
             Assert.Equal(expectedFileDownloadDto.Content, returnValue.Content);
+        }
+
+        [Fact]
+        public async Task DownloadPdfHealthReportAsync_ShouldReturnNotFound_WhenVeterinarianHasNoAccess()
+        {
+            // Arrange
+            var veterinarian = new Veterinarian();
+
+            SetLoggedInVeterinarian(veterinarian);
+            farmServiceMock.Setup(_ => _.GetByBlnNumberAsync(blnNumber, veterinarian))
+                .ReturnsAsync((Farm?)null);
+
+            // Act
+            var result = await sut.DownloadPdfHealthReportAsync(blnNumber);
+
+            // Assert
+            Assert.IsType<NotFoundResult>(result);
+            farmServiceMock.Verify(_ => _.GeneratePdfHealthReportAsync(It.IsAny<string>()), Times.Never);
+        }
+
+        private void SetLoggedInVeterinarian(Veterinarian veterinarian)
+        {
+            sut.ControllerContext = new ControllerContext();
+            sut.ControllerContext.HttpContext = new DefaultHttpContext();
+            sut.ControllerContext.HttpContext.User = new ClaimsPrincipal();
+            identityHelperMock.Setup(_ => _.GetLoggedInVeterinarianAsync(It.IsAny<ClaimsIdentity>()))
+                .ReturnsAsync(veterinarian);
         }
     }
 }
