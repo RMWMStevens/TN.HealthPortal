@@ -107,7 +107,7 @@ namespace TN.HealthPortal.Data.EF
         public AppDbContext CreateDbContext(string[] args)
         {
             var optionsBuilder = new DbContextOptionsBuilder<AppDbContext>();
-            optionsBuilder.UseSqlServer("");
+            optionsBuilder.UseSqlServer(@"Server=(localdb)\MSSQLLocalDB;Database=TN.HealthPortal;Trusted_Connection=True;");
             return new AppDbContext(optionsBuilder.Options);
         }
     }
