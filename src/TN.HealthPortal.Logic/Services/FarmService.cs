@@ -70,6 +70,18 @@ namespace TN.HealthPortal.Logic.Services
             => await farmRepository.GetSingleAsync(farm
                 => farm.BlnNumber == blnNumber);
 
+        public async Task<Farm?> GetByBlnNumberAsync(string blnNumber, Veterinarian? veterinarian)
+        {
+            if (veterinarian == null)
+                return null;
+
+            return await farmRepository.GetSingleAsync(farm
+                => farm.BlnNumber == blnNumber
+                && (farm.Veterinarians.Contains(veterinarian)
+                    || veterinarian.Countries.Contains(farm.Country)
+                    || veterinarian.Regions.Contains(farm.Country.Region)));
+        }
+
         public async Task DeleteByBlnNumberAsync(string blnNumber)
         {
             var farm = await GetByBlnNumberAsync(blnNumber);

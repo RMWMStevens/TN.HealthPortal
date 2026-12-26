@@ -167,6 +167,62 @@ namespace TN.HealthPortal.Logic.Tests.Services
         }
 
         [Fact]
+        public async Task GetByBlnNumberAsync_ShouldReturnNull_WhenVeterinarianIsNull()
+        {
+            // Act
+            var result = await sut.GetByBlnNumberAsync(blnNumber, null);
+
+            // Assert
+            Assert.Null(result);
+            farmRepositoryMock.Verify(_ => _.GetSingleAsync(It.IsAny<Expression<Func<Farm, bool>>>()), Times.Never);
+        }
+
+        [Fact]
+        public async Task GetByBlnNumberAsync_ShouldOnlyMatchFarmsTheVeterinarianCanAccess()
+        {
+            // Arrange
+            var country = new Country { Name = "Test Country" };
+            var veterinarian = new Veterinarian
+            {
+                EmployeeCode = "123456",
+                Countries = new List<Country> { country },
+                Regions = new List<Region>()
+            };
+            var assignedFarm = new Farm
+            {
+                BlnNumber = blnNumber,
+                Veterinarians = new List<Veterinarian> { veterinarian },
+                Country = new Country { Name = "Other Country" }
+            };
+            var countryFarm = new Farm
+            {
+                BlnNumber = blnNumber,
+                Veterinarians = new List<Veterinarian>(),
+                Country = country
+            };
+            var strangerFarm = new Farm
+            {
+                BlnNumber = blnNumber,
+                Veterinarians = new List<Veterinarian>(),
+                Country = new Country { Name = "Other Country" }
+            };
+
+            var predicates = new List<Expression<Func<Farm, bool>>>();
+            farmRepositoryMock.Setup(_ => _.GetSingleAsync(It.IsAny<Expression<Func<Farm, bool>>>()))
+                .Callback<Expression<Func<Farm, bool>>>(p => predicates.Add(p))
+                .ReturnsAsync((Farm?)null);
+
+            // Act
+            await sut.GetByBlnNumberAsync(blnNumber, veterinarian);
+
+            // Assert
+            var compiled = predicates.Single().Compile();
+            Assert.True(compiled(assignedFarm));
+            Assert.True(compiled(countryFarm));
+            Assert.False(compiled(strangerFarm));
+        }
+
+        [Fact]
         public async Task DeleteByBlnNumberAsync_ShouldDeleteFarm_WhenFarmExists()
         {
             // Arrange
